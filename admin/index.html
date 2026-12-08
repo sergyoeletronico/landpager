@@ -70,6 +70,7 @@ a.wa{color:var(--wa)}
   <div class="topo">
     <h1>Lista de <span>espera</span></h1>
     <div>
+      <button class="secundario" id="telegram">Testar Telegram</button>
       <button class="secundario" id="atualizar">Atualizar</button>
       <button class="primario" id="baixar">Baixar planilha</button>
       <button class="secundario" id="sair">Sair</button>
@@ -228,6 +229,18 @@ $("baixar").addEventListener("click", async () => {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch { $("erro-lista").textContent = "Não foi possível baixar a planilha."; }
+});
+
+$("telegram").addEventListener("click", async () => {
+  const senha = sessionStorage.getItem(CH);
+  $("telegram").disabled = true; $("erro-lista").textContent = "";
+  try {
+    const r = await fetch(API + "/admin/telegram-teste", { method: "POST", headers: { Authorization: "Bearer " + senha } });
+    const dados = await r.json().catch(() => ({}));
+    if (r.status === 401) return mostrarSenha("Senha incorreta.");
+    alert(r.ok ? "Mensagem de teste enviada. Confira o Telegram." : "Não enviou: " + (dados.erro || "erro desconhecido"));
+  } catch { alert("Sem conexão com o servidor."); }
+  finally { $("telegram").disabled = false; }
 });
 
 $("atualizar").addEventListener("click", carregar);
