@@ -41,6 +41,8 @@ tr:last-child td{border-bottom:none}
 td .tag{display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:1px 8px;font-size:12px;margin:0 4px 4px 0}
 td a{color:var(--amber);text-decoration:none}
 a.wa{color:var(--wa)}
+.remover{background:none;border:1px solid var(--border);color:var(--text-muted);padding:4px 10px;font-size:12px;font-weight:400}
+.remover:hover{border-color:var(--erro);color:var(--erro)}
 .vazio{color:var(--text-muted);text-align:center;padding:30px}
 .oculto{display:none!important}
 @media (max-width:720px){
@@ -85,7 +87,7 @@ a.wa{color:var(--wa)}
       </select>
     </div>
     <table>
-      <thead><tr><th>Data</th><th>Nome</th><th>Contato</th><th>Carro</th><th>Interesses</th></tr></thead>
+      <thead><tr><th>Data</th><th>Nome</th><th>Contato</th><th>Carro</th><th>Interesses</th><th></th></tr></thead>
       <tbody id="linhas"></tbody>
     </table>
     <div class="erro" id="erro-lista" role="alert"></div>
@@ -132,7 +134,7 @@ function linkWa(tel) {
 
 function celula(tr, rotulo, conteudo) {
   const td = document.createElement("td");
-  td.dataset.r = rotulo;
+  if (rotulo) td.dataset.r = rotulo;
   if (conteudo instanceof Node) td.appendChild(conteudo); else td.textContent = conteudo ?? "";
   tr.appendChild(td);
 }
@@ -157,7 +159,7 @@ function desenhar() {
   const tb = $("linhas"); tb.innerHTML = "";
   if (!lista.length) {
     const tr = document.createElement("tr"); const td = document.createElement("td");
-    td.colSpan = 5; td.className = "vazio";
+    td.colSpan = 6; td.className = "vazio";
     td.textContent = inscritos.length ? "Ninguém encontrado com esse filtro." : "Ainda não há inscritos. Divulgue o link sergyoeletronico.com.br/lista-espera/";
     tr.appendChild(td); tb.appendChild(tr); return;
   }
@@ -175,6 +177,10 @@ function desenhar() {
     const tags = document.createElement("div");
     for (const v of i.interesses || []) { const s = document.createElement("span"); s.className = "tag"; s.textContent = NOMES[v] || v; tags.appendChild(s); }
     celula(tr, "Interesses", tags);
+    const rm = document.createElement("button");
+    rm.className = "remover"; rm.textContent = "Remover";
+    rm.addEventListener("click", () => remover(i, rm));
+    celula(tr, "", rm);
     tb.appendChild(tr);
   }
 }
@@ -230,6 +236,25 @@ $("baixar").addEventListener("click", async () => {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch { $("erro-lista").textContent = "Não foi possível baixar a planilha."; }
 });
+
+async function remover(inscrito, botao) {
+  if (!confirm(`Remover ${inscrito.nome} (${inscrito.email}) da lista de espera?
+
+Isso não pode ser desfeito.`)) return;
+  botao.disabled = true;
+  try {
+    const r = await fetch(API + "/admin/lista-espera/remover", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + sessionStorage.getItem(CH) },
+      body: JSON.stringify({ email: inscrito.email }),
+    });
+    const dados = await r.json().catch(() => ({}));
+    if (r.status === 401) return mostrarSenha("Senha incorreta.");
+    if (!r.ok && r.status !== 404) { alert("Não removeu: " + (dados.erro || "erro desconhecido")); botao.disabled = false; return; }
+    inscritos = inscritos.filter((x) => x.email !== inscrito.email);
+    desenhar();
+  } catch { alert("Sem conexão com o servidor."); botao.disabled = false; }
+}
 
 $("telegram").addEventListener("click", async () => {
   const senha = sessionStorage.getItem(CH);
