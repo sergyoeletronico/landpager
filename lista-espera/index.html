@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de espera – Sergyo Eletrônico</title>
+<meta name="description" content="Entre na lista de espera e seja avisado quando abrir o próximo lote de painéis com conta-giro, computadores de bordo e módulos para Fiat.">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://sergyoeletronico.com.br/lista-espera/">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KZE0DR7MPB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KZE0DR7MPB');
+</script>
+<style>
+:root{--bg:#0f0f0f;--bg2:#171717;--bg3:#1f1f1f;--amber:#f0b942;--amber-dim:#c8942a;--text:#e8e8e8;--text-muted:#888;--text-dim:#555;--border:#2a2a2a;--radius:12px;--radius-sm:8px;--erro:#e06c5a;--ok:#6cc58a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.55;padding:32px 16px}
+.cartao{max-width:520px;margin:0 auto;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+.marca{font-size:13px;color:var(--text-muted);margin-bottom:14px}
+.marca a{color:var(--text-muted)}
+h1{font-size:24px;line-height:1.25;margin-bottom:8px}
+h1 span{color:var(--amber)}
+.sub{color:var(--text-muted);margin-bottom:22px;font-size:15px}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+label small{font-weight:400;color:var(--text-dim)}
+input[type=text],input[type=email],input[type=tel]{font:inherit;width:100%;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+input:focus{outline:none;border-color:var(--amber-dim)}
+.opcoes{display:grid;gap:8px}
+.opcao{display:flex;gap:10px;align-items:flex-start;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;font-weight:400;margin:0}
+.opcao:has(input:checked){border-color:var(--amber-dim)}
+.opcao input{margin-top:4px;accent-color:var(--amber)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--text-muted);margin-top:18px}
+.consent input{margin-top:3px;accent-color:var(--amber)}
+.consent a{color:var(--text-muted)}
+.isca{position:absolute;left:-9999px}
+button{font:inherit;cursor:pointer;border:none;border-radius:var(--radius-sm);background:var(--amber);color:#111;font-weight:700;padding:14px;width:100%;margin-top:20px}
+button:hover{background:var(--amber-dim)}
+button:disabled{opacity:.5;cursor:default}
+.erro{color:var(--erro);font-size:14px;margin-top:10px;min-height:1em}
+.sucesso{text-align:center;padding:12px 0}
+.sucesso .icone{font-size:40px}
+.sucesso h2{margin:8px 0;color:var(--ok)}
+.sucesso p{color:var(--text-muted)}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<div class="cartao">
+  <div class="marca"><a href="/">Sergyo Eletrônico</a></div>
+
+  <div id="area-form">
+    <h1>Entre na <span>lista de espera</span></h1>
+    <p class="sub">Seja avisado primeiro quando abrir o próximo lote de placas e painéis plug and play para Fiat.</p>
+
+    <form id="form" novalidate>
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" maxlength="80" autocomplete="name" required>
+
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="email" required>
+
+      <label for="whatsapp">WhatsApp <small>(opcional)</small></label>
+      <input type="tel" id="whatsapp" maxlength="20" autocomplete="tel" placeholder="(11) 99999-0000">
+
+      <label for="carro">Seu carro <small>(modelo, ano e motor)</small></label>
+      <input type="text" id="carro" maxlength="80" placeholder="Ex.: Uno Fire 2008 1.0" required>
+
+      <label>Tenho interesse em</label>
+      <div class="opcoes">
+        <label class="opcao"><input type="checkbox" name="interesse" value="painel-rpm"> Painel Uno Economy com conta-giro</label>
+        <label class="opcao"><input type="checkbox" name="interesse" value="computador-bordo"> Computador de bordo Uno 2005–2013</label>
+        <label class="opcao"><input type="checkbox" name="interesse" value="comandos-volante"> Módulo LIN-FI — volante Fiat no rádio Android</label>
+        <label class="opcao"><input type="checkbox" name="interesse" value="kit-completo"> Kit completo — painel + computador de bordo + volante</label>
+        <label class="opcao"><input type="checkbox" name="interesse" value="outro"> Outro / ainda não sei</label>
+      </div>
+
+      <!-- campo-isca contra robôs: pessoas não veem -->
+      <div class="isca" aria-hidden="true"><label for="site">Site</label><input type="text" id="site" tabindex="-1" autocomplete="off"></div>
+
+      <label class="consent"><input type="checkbox" id="consentimento">
+        Autorizo a Sergyo Eletrônico a me avisar sobre a abertura dos lotes por e-mail e WhatsApp. Posso sair da lista quando quiser. <a href="/politica-de-privacidade/">Política de privacidade</a>
+      </label>
+
+      <button type="submit" id="enviar">Quero ser avisado</button>
+      <div class="erro" id="erro" role="alert"></div>
+    </form>
+  </div>
+
+  <div id="area-ok" class="sucesso oculto">
+    <div class="icone">✅</div>
+    <h2>Você está na lista!</h2>
+    <p>Vamos te avisar assim que o próximo lote abrir. Não há data definida ainda: você recebe o aviso antes de todo mundo.</p>
+  </div>
+</div>
+
+<script>
+const API = ["localhost","127.0.0.1"].includes(location.hostname)
+  ? "http://127.0.0.1:8787"
+  : "https://copiloto-fiat.sergyoeletronic.workers.dev";
+const $ = (id) => document.getElementById(id);
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("erro").textContent = "";
+  const corpo = {
+    nome: $("nome").value, email: $("email").value, whatsapp: $("whatsapp").value, carro: $("carro").value,
+    interesses: [...document.querySelectorAll("input[name=interesse]:checked")].map((c) => c.value),
+    consentimento: $("consentimento").checked, site: $("site").value,
+  };
+  $("enviar").disabled = true;
+  try {
+    const r = await fetch(API + "/api/lista-espera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    const dados = await r.json().catch(() => ({}));
+    if (r.ok) { $("area-form").classList.add("oculto"); $("area-ok").classList.remove("oculto"); }
+    else $("erro").textContent = dados.erro || "Não foi possível enviar. Tente de novo.";
+  } catch { $("erro").textContent = "Sem conexão. Verifique sua internet."; }
+  $("enviar").disabled = false;
+});
+</script>
+</body>
+</html>
