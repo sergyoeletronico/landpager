@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Administração – Sergyo Eletrônico</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#0f0f0f;--bg2:#171717;--bg3:#1f1f1f;--amber:#f0b942;--amber-dim:#c8942a;--text:#e8e8e8;--text-muted:#888;--text-dim:#555;--border:#2a2a2a;--radius:12px;--radius-sm:8px;--erro:#e06c5a;--wa:#25d366}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;padding:24px 16px}
+.topo{max-width:1100px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:20px}
+h1 span{color:var(--amber)}
+button,.botao{font:inherit;cursor:pointer;border:none;border-radius:var(--radius-sm);padding:10px 16px;font-weight:600;text-decoration:none;display:inline-block}
+.primario{background:var(--amber);color:#111}
+.primario:hover{background:var(--amber-dim)}
+.secundario{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.secundario:hover{border-color:var(--amber-dim)}
+button:disabled{opacity:.5;cursor:default}
+#tela-senha{max-width:380px;margin:10vh auto 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+#tela-senha p{color:var(--text-muted);font-size:14px;margin:6px 0 16px}
+input,select{font:inherit;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px}
+#tela-senha input{width:100%}
+#tela-senha button{width:100%;margin-top:12px}
+.usuario{position:absolute;left:-9999px}
+.erro{color:var(--erro);font-size:14px;margin-top:10px;min-height:1em}
+.painel{max-width:1100px;margin:0 auto}
+.resumo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.cartao{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;min-width:120px}
+.cartao b{display:block;font-size:22px;color:var(--amber)}
+.cartao small{color:var(--text-muted);font-size:12px}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filtros input{flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:top}
+th{color:var(--text-muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:var(--bg3)}
+tr:last-child td{border-bottom:none}
+td .tag{display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:1px 8px;font-size:12px;margin:0 4px 4px 0}
+td a{color:var(--amber);text-decoration:none}
+a.wa{color:var(--wa)}
+.vazio{color:var(--text-muted);text-align:center;padding:30px}
+.oculto{display:none!important}
+@media (max-width:720px){
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--border);padding:10px 4px}
+  td{border:none;padding:3px 10px}
+  td[data-r]::before{content:attr(data-r) ": ";color:var(--text-dim);font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<section id="tela-senha">
+  <h1>Área do <span>administrador</span></h1>
+  <p>Digite a senha de administrador do Copiloto.</p>
+  <form id="form-senha">
+    <!-- usuário fixo escondido: ajuda o gerenciador de senhas a salvar e preencher -->
+    <input class="usuario" type="text" name="username" autocomplete="username" value="admin" tabindex="-1" aria-hidden="true">
+    <input type="password" id="senha" name="password" autocomplete="current-password" placeholder="Senha" required>
+    <button class="primario" type="submit" id="entrar">Entrar</button>
+    <div class="erro" id="erro-senha" role="alert"></div>
+  </form>
+</section>
+
+<section id="tela-lista" class="oculto">
+  <div class="topo">
+    <h1>Lista de <span>espera</span></h1>
+    <div>
+      <button class="secundario" id="atualizar">Atualizar</button>
+      <button class="primario" id="baixar">Baixar planilha</button>
+      <button class="secundario" id="sair">Sair</button>
+    </div>
+  </div>
+  <div class="painel">
+    <div class="resumo" id="resumo"></div>
+    <div class="filtros">
+      <input type="search" id="busca" placeholder="Buscar nome, e-mail, carro…">
+      <select id="filtro">
+        <option value="">Todos os interesses</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Data</th><th>Nome</th><th>Contato</th><th>Carro</th><th>Interesses</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+    <div class="erro" id="erro-lista" role="alert"></div>
+  </div>
+</section>
+
+<script>
+const API = ["localhost","127.0.0.1"].includes(location.hostname)
+  ? "http://127.0.0.1:8787"
+  : "https://copiloto-fiat.sergyoeletronic.workers.dev";
+const CH = "admin_senha";   // só nesta aba (sessionStorage); fechar a aba esquece
+const NOMES = {
+  "painel-rpm": "Painel com conta-giro",
+  "computador-bordo": "Computador de bordo",
+  "comandos-volante": "Módulo LIN-FI (volante)",
+  "kit-completo": "Kit completo",
+  "outro": "Outro / não sabe",
+};
+const $ = (id) => document.getElementById(id);
+let inscritos = [];
+
+for (const [v, n] of Object.entries(NOMES)) {
+  const o = document.createElement("option"); o.value = v; o.textContent = n; $("filtro").appendChild(o);
+}
+
+async function buscar(senha) {
+  const r = await fetch(API + "/admin/lista-espera.json", { headers: { Authorization: "Bearer " + senha }, cache: "no-store" });
+  const dados = await r.json().catch(() => ({}));
+  return { status: r.status, dados };
+}
+
+function dataBR(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+// Link do WhatsApp: só dígitos, com 55 na frente se faltar
+function linkWa(tel) {
+  let d = String(tel || "").replace(/\D/g, "");
+  if (d.length < 10) return null;
+  if (!d.startsWith("55") || d.length <= 11) d = "55" + d;
+  return "https://wa.me/" + d;
+}
+
+function celula(tr, rotulo, conteudo) {
+  const td = document.createElement("td");
+  td.dataset.r = rotulo;
+  if (conteudo instanceof Node) td.appendChild(conteudo); else td.textContent = conteudo ?? "";
+  tr.appendChild(td);
+}
+
+function desenhar() {
+  const termo = $("busca").value.trim().toLowerCase();
+  const filtro = $("filtro").value;
+  const lista = inscritos.filter((i) =>
+    (!filtro || (i.interesses || []).includes(filtro)) &&
+    (!termo || [i.nome, i.email, i.whatsapp, i.carro].join(" ").toLowerCase().includes(termo)));
+
+  // resumo
+  const resumo = $("resumo"); resumo.innerHTML = "";
+  const caixa = (num, txt) => { const c = document.createElement("div"); c.className = "cartao"; const b = document.createElement("b"); b.textContent = num; const s = document.createElement("small"); s.textContent = txt; c.append(b, s); resumo.appendChild(c); };
+  caixa(inscritos.length, "inscritos no total");
+  for (const [v, n] of Object.entries(NOMES)) {
+    const q = inscritos.filter((i) => (i.interesses || []).includes(v)).length;
+    if (q) caixa(q, n);
+  }
+
+  // tabela
+  const tb = $("linhas"); tb.innerHTML = "";
+  if (!lista.length) {
+    const tr = document.createElement("tr"); const td = document.createElement("td");
+    td.colSpan = 5; td.className = "vazio";
+    td.textContent = inscritos.length ? "Ninguém encontrado com esse filtro." : "Ainda não há inscritos. Divulgue o link sergyoeletronico.com.br/lista-espera/";
+    tr.appendChild(td); tb.appendChild(tr); return;
+  }
+  for (const i of lista) {
+    const tr = document.createElement("tr");
+    celula(tr, "Data", dataBR(i.quando));
+    celula(tr, "Nome", i.nome);
+    const contato = document.createElement("div");
+    const em = document.createElement("a"); em.href = "mailto:" + encodeURIComponent(i.email).replace("%40", "@"); em.textContent = i.email;
+    contato.appendChild(em);
+    const wa = linkWa(i.whatsapp);
+    if (wa) { const a = document.createElement("a"); a.href = wa; a.target = "_blank"; a.rel = "noopener"; a.className = "wa"; a.textContent = "WhatsApp " + i.whatsapp; contato.append(document.createElement("br"), a); }
+    celula(tr, "Contato", contato);
+    celula(tr, "Carro", i.carro);
+    const tags = document.createElement("div");
+    for (const v of i.interesses || []) { const s = document.createElement("span"); s.className = "tag"; s.textContent = NOMES[v] || v; tags.appendChild(s); }
+    celula(tr, "Interesses", tags);
+    tb.appendChild(tr);
+  }
+}
+
+async function carregar() {
+  const senha = sessionStorage.getItem(CH);
+  if (!senha) return mostrarSenha();
+  $("erro-lista").textContent = ""; $("atualizar").disabled = true;
+  try {
+    const { status, dados } = await buscar(senha);
+    if (status === 401) return mostrarSenha("Senha incorreta.");
+    if (status !== 200) { $("erro-lista").textContent = dados.erro || "Erro ao carregar a lista."; return; }
+    inscritos = dados.inscritos || [];
+    $("tela-senha").classList.add("oculto"); $("tela-lista").classList.remove("oculto");
+    desenhar();
+  } catch { $("erro-lista").textContent = "Sem conexão com o servidor."; }
+  finally { $("atualizar").disabled = false; }
+}
+
+function mostrarSenha(msg) {
+  sessionStorage.removeItem(CH);
+  $("tela-lista").classList.add("oculto"); $("tela-senha").classList.remove("oculto");
+  $("erro-senha").textContent = msg || "";
+  $("senha").value = ""; $("senha").focus();
+}
+
+$("form-senha").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const senha = $("senha").value.trim();
+  if (!senha) return;
+  $("entrar").disabled = true; $("erro-senha").textContent = "";
+  try {
+    const { status, dados } = await buscar(senha);
+    if (status === 200) {
+      sessionStorage.setItem(CH, senha);
+      inscritos = dados.inscritos || [];
+      $("tela-senha").classList.add("oculto"); $("tela-lista").classList.remove("oculto");
+      desenhar();
+    } else $("erro-senha").textContent = status === 401 ? "Senha incorreta." : (dados.erro || "Erro ao entrar.");
+  } catch { $("erro-senha").textContent = "Sem conexão com o servidor."; }
+  $("entrar").disabled = false;
+});
+
+$("baixar").addEventListener("click", async () => {
+  const senha = sessionStorage.getItem(CH);
+  try {
+    const r = await fetch(API + "/admin/lista-espera.csv", { headers: { Authorization: "Bearer " + senha }, cache: "no-store" });
+    if (r.status === 401) return mostrarSenha("Senha incorreta.");
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = "lista-espera-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch { $("erro-lista").textContent = "Não foi possível baixar a planilha."; }
+});
+
+$("atualizar").addEventListener("click", carregar);
+$("sair").addEventListener("click", () => mostrarSenha());
+$("busca").addEventListener("input", desenhar);
+$("filtro").addEventListener("change", desenhar);
+
+carregar();
+</script>
+</body>
+</html>
