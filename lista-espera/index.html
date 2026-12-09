@@ -75,6 +75,7 @@ button:disabled{opacity:.5;cursor:default}
         <label class="opcao"><input type="checkbox" name="interesse" value="computador-bordo"> Computador de bordo Uno 2005–2013</label>
         <label class="opcao"><input type="checkbox" name="interesse" value="comandos-volante"> Módulo LIN-FI — volante Fiat no rádio Android</label>
         <label class="opcao"><input type="checkbox" name="interesse" value="kit-completo"> Kit completo — painel + computador de bordo + volante</label>
+        <label class="opcao"><input type="checkbox" name="interesse" value="curso-realdash"> Curso Painel Digital RealDash (em produção)</label>
         <label class="opcao"><input type="checkbox" name="interesse" value="outro"> Outro / ainda não sei</label>
       </div>
 
@@ -103,6 +104,10 @@ const API = ["localhost","127.0.0.1"].includes(location.hostname)
   : "https://copiloto-fiat.sergyoeletronic.workers.dev";
 const $ = (id) => document.getElementById(id);
 
+// Pré-marca o interesse vindo do link (ex.: /lista-espera/?interesse=curso-realdash)
+const pre = new URLSearchParams(location.search).get("interesse");
+if (pre) document.querySelectorAll("input[name=interesse]").forEach((c) => { if (c.value === pre) c.checked = true; });
+
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("erro").textContent = "";
@@ -115,7 +120,11 @@ $("form").addEventListener("submit", async (e) => {
   try {
     const r = await fetch(API + "/api/lista-espera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
     const dados = await r.json().catch(() => ({}));
-    if (r.ok) { $("area-form").classList.add("oculto"); $("area-ok").classList.remove("oculto"); }
+    if (r.ok) {
+      $("area-form").classList.add("oculto"); $("area-ok").classList.remove("oculto");
+      // Conversão no Analytics (sem dados pessoais: só os interesses)
+      if (typeof gtag === "function") gtag("event", "generate_lead", { form: "lista_espera", interesses: corpo.interesses.join(",") });
+    }
     else $("erro").textContent = dados.erro || "Não foi possível enviar. Tente de novo.";
   } catch { $("erro").textContent = "Sem conexão. Verifique sua internet."; }
   $("enviar").disabled = false;

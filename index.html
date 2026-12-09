@@ -58,6 +58,11 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 20p
 .btn-whatsapp:hover{background:#1ebe5a;transform:translateY(-1px);}
 .btn-youtube{background:#FF0000;color:#fff;font-weight:700;font-size:15px;padding:13px 28px;border-radius:50px;text-decoration:none;transition:background .2s,transform .15s;}
 .btn-youtube:hover{background:#cc0000;transform:translateY(-1px);}
+.btn-lista{background:#f0b942;color:#111;font-weight:700;font-size:15px;padding:13px 28px;border-radius:50px;text-decoration:none;transition:background .2s,transform .15s;}
+.btn-lista:hover{background:#c8942a;transform:translateY(-1px);}
+.faixa-lista{max-width:760px;margin:0 auto;padding:28px 24px;text-align:center;border:1px solid #f0b94255;border-radius:12px;background:#f0b9420d;}
+.faixa-lista h3{margin:0 0 8px;font-size:22px;}
+.faixa-lista p{margin:0 0 18px;color:#aaa;}
 .hero-stats{display:flex;gap:32px;justify-content:center;margin-top:50px;flex-wrap:wrap;}
 .stat{text-align:center;}
 .stat-num{font-size:26px;font-weight:700;color:var(--amber);}
@@ -197,6 +202,7 @@ footer a:hover{color:var(--amber);}
   <h1>Upgrades eletrônicos para<br><em>Fiat Uno que funcionam de verdade</em></h1>
   <p class="hero-sub">Painel com conta-giro, computador de bordo e módulo de volante — desenvolvidos via protocolo real do ECU, testados no carro.</p>
   <div class="hero-ctas">
+    <a href="/lista-espera/" class="btn-lista" onclick="gtag('event','waitlist_click',{'location':'home_hero'});">🔔 Entrar na lista de espera</a>
     <a href="https://wa.me/5584996402534" target="_blank" rel="noopener" class="btn-whatsapp">💬 WhatsApp</a>
     <a href="https://youtube.com/@sergyoeletronico" target="_blank" rel="noopener" class="btn-youtube">▶ YouTube</a>
   </div>
@@ -221,7 +227,7 @@ footer a:hover{color:var(--amber);}
       <!-- PAINEL ECONOMY -->
       <div class="product-card featured">
         <div class="card-img painel">
-          <img src="img/painel-uno-economy-rpm.jpg" alt="Painel Fiat Uno Economy com conta-giro RPM modificado" style="width:100%;height:130px;object-fit:cover;display:block;">
+          <span role="img" aria-label="Painel Fiat Uno Economy com conta-giro RPM modificado">⏱️</span>
           <span class="card-badge">Mais vendido</span>
         </div>
         <div class="card-body">
@@ -247,7 +253,7 @@ footer a:hover{color:var(--amber);}
       <!-- OBC -->
       <div class="product-card">
         <div class="card-img obc">
-          <img src="img/computador-bordo-uno.jpg" alt="Computador de bordo Fiat Uno 2005 2013 display TFT colorido" style="width:100%;height:130px;object-fit:cover;display:block;">
+          <span role="img" aria-label="Computador de bordo Fiat Uno 2005 2013 display TFT colorido">🖥️</span>
         </div>
         <div class="card-body">
           <span class="card-tag tag-pro">⚙️ Técnico</span>
@@ -271,7 +277,7 @@ footer a:hover{color:var(--amber);}
       <!-- LIN-FI -->
       <div class="product-card">
         <div class="card-img lin">
-          <img src="img/modulo-lin-fi-volante.jpg" alt="Módulo LIN-FI controles volante Fiat Uno rádio Android" style="width:100%;height:130px;object-fit:cover;display:block;">
+          <span role="img" aria-label="Módulo LIN-FI controles volante Fiat Uno rádio Android">🎛️</span>
           <span class="card-badge" style="background:#50b478;color:#fff;">Novo</span>
         </div>
         <div class="card-body">
@@ -296,7 +302,7 @@ footer a:hover{color:var(--amber);}
       <!-- KIT COMPLETO -->
       <div class="product-card">
         <div class="card-img kit">
-          <img src="img/kit-completo-uno.jpg" alt="Kit completo upgrade Fiat Uno painel RPM computador bordo e módulo adaptador dos comandos do volante" style="width:100%;height:130px;object-fit:cover;display:block;">
+          <span role="img" aria-label="Kit completo upgrade Fiat Uno painel RPM computador bordo e módulo adaptador dos comandos do volante">📦</span>
         </div>
         <div class="card-body">
           <span class="card-tag tag-kit">★ Kit</span>
@@ -319,6 +325,14 @@ footer a:hover{color:var(--amber);}
       </div>
 
     </div>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="faixa-lista">
+    <h3>Próximo lote ainda sem data</h3>
+    <p>Entre na lista de espera e receba o aviso antes de todo mundo. Sem compromisso e sem spam.</p>
+    <a href="/lista-espera/" class="btn-lista" onclick="gtag('event','waitlist_click',{'location':'home_produtos'});">🔔 Quero ser avisado</a>
   </div>
 </section>
 
